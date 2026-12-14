@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.DS_Store
+.impeccable/
+/planner.html
+/snapshot.json
+/snapshot.json.tmp
+*.ics
+*.zip

@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Little Days · Copenhagen with your little one</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<!--
+THESIS: An outing planner, not a city guide. Date and age lead directly to a usable day.
+OWN-WORLD: Absalon-inspired pink, periwinkle and sky blue; DIN Condensed headings and Arial body text follow the reference, with black rules and square controls.
+STORY: Choose a day, see what fits, save a few stops with room between them.
+FIRST VIEWPORT: Full-width pink masthead, blue date/age board, yellow selected day, open results and a pink-headed itinerary.
+FORM: Task-first two-pane planner; no editorial hero or decorative photography.
+-->
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+:root {
+  --cp-bg: #7f91d3;
+  --cp-bg-elevated: #ffffff;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #eeeeee;
+  --cp-border: #000000;
+  --cp-border-strong: #000000;
+  --cp-text: #000000;
+  --cp-text-muted: #454545;
+  --cp-text-soft: #454545;
+  --cp-accent: #000000;
+  --cp-accent-hover: #222222;
+  --cp-accent-soft: #fabec7;
+  --cp-accent-fg: #ffffff;
+  --cp-pink: #fabec7;
+  --cp-blue: #b1e3fc;
+  --cp-yellow: #fde597;
+  --cp-link: #000000;
+  --cp-highlight: #fde597;
+  --cp-footer-bg: #222222;
+  --cp-footer-fg: #ffffff;
+  --cp-display-font: "DIN Condensed", "Arial Narrow", Impact, sans-serif;
+}
+html[data-theme="dark"] {
+  --cp-bg: #292f50;
+  --cp-bg-elevated: #24232a;
+  --cp-surface: #24232a;
+  --cp-surface-soft: #35333e;
+  --cp-border: #f5f0e8;
+  --cp-border-strong: #f5f0e8;
+  --cp-text: #f5f0e8;
+  --cp-text-muted: #ded8d2;
+  --cp-text-soft: #ded8d2;
+  --cp-accent: #f5f0e8;
+  --cp-accent-hover: #ffffff;
+  --cp-accent-soft: #643947;
+  --cp-accent-fg: #24232a;
+  --cp-pink: #643947;
+  --cp-blue: #294c62;
+  --cp-yellow: #625320;
+  --cp-link: #f5f0e8;
+  --cp-highlight: #625320;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font: 15px/1.5 Arial, Helvetica, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, a, input, select, summary { -webkit-tap-highlight-color: var(--cp-highlight); }
+button, .button { min-height: 44px; border: 2px solid var(--cp-border); background: var(--cp-surface); border-radius: 0; padding: 8px 16px; cursor: pointer; font-family: var(--cp-display-font); font-size: 21px; font-weight: 700; line-height: 1.1; text-transform: uppercase; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+button:hover, .button:hover { background: var(--cp-yellow); border-color: var(--cp-border-strong); }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.primary { background: var(--cp-pink); border-color: var(--cp-border); color: var(--cp-text); }
+.primary:hover { background: var(--cp-yellow); border-color: var(--cp-border); }
+.quiet { background: none; border-color: var(--cp-border); }
+a { color: var(--cp-accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 3px; }
+input, select, textarea { border: 2px solid var(--cp-border); background: var(--cp-surface); border-radius: 0; padding: 9px 10px; min-height: 44px; min-width: 0; max-width: 100%; }
+input::placeholder, textarea::placeholder { color: var(--cp-text-muted); opacity: 1; }
+input.time-input { font-variant-numeric: tabular-nums; }
+input.time-input[aria-invalid="true"] { border-color: var(--cp-danger); }
+.time-error { color: var(--cp-danger); font-size: 12px; font-weight: 400; }
+input[type="checkbox"] { accent-color: var(--cp-accent); min-height: 18px; width: 18px; height: 18px; margin: 0; }
+label { display: flex; gap: 6px; flex-direction: column; font-size: 13px; font-weight: 600; }
+label.check { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; cursor: pointer; min-height: 36px; }
+svg { flex-shrink: 0; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--cp-display-font); font-weight: 700; text-transform: uppercase; letter-spacing: .01em; }
+h1 { font-size: 58px; line-height: 1; }
+h2 { font-size: 36px; line-height: 1.1; }
+h3 { font-size: 27px; line-height: 1.15; }
+.muted { color: var(--cp-text-muted); }
+.small { font-size: 13px; }
+.wrap { max-width: 1280px; padding: 32px 32px 0; margin: auto; border-inline: 3px solid var(--cp-border); background: var(--cp-surface); }
+.masthead { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px max(28px, calc((100vw - 1216px) / 2)); background: var(--cp-pink); border-bottom: 3px solid var(--cp-border); }
+.identity { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.mark { width: 70px; height: 70px; padding: 10px; border: 3px solid var(--cp-border); border-radius: 50%; background: var(--cp-surface); color: var(--cp-text); }
+.masthead p { margin-top: 5px; color: var(--cp-text); font-size: 14px; }
+.mast-actions { display: flex; gap: 8px; align-items: center; }
+.hero { background: var(--cp-blue); border: 3px solid var(--cp-border); border-radius: 0; padding: 24px; }
+.planning-controls { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(210px, 1fr) minmax(200px, 1.2fr); align-items: start; gap: 24px; }
+.date-line { display: flex; align-items: center; gap: 8px; }
+.date-line input { flex: 1; }
+.age-line { display: flex; align-items: center; gap: 10px; }
+.age-line input { width: 76px; }
+.age-line label { display: block; font-size: 15px; font-weight: 400; }
+.field-title { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+.planning-controls > div > label:not(.check), .field-title { font-family: var(--cp-display-font); font-size: 23px; font-weight: 700; text-transform: uppercase; line-height: 1.1; }
+.age-note { margin-top: 7px; font-size: 12px; color: var(--cp-text-muted); }
+.forecast { padding-left: 24px; border-left: 2px solid var(--cp-border); }
+.forecast strong { font-family: var(--cp-display-font); font-size: 28px; font-weight: 700; line-height: 1.1; text-transform: uppercase; display: block; }
+.forecast p { margin-top: 6px; font-size: 13px; color: var(--cp-text-muted); max-width: 38ch; }
+.week { display: flex; gap: 0; margin: 24px -24px -24px; border-top: 3px solid var(--cp-border); padding: 0; background: var(--cp-surface); }
+.day-button { flex: 1; min-width: 65px; padding: 10px 8px; flex-direction: column; gap: 2px; background: var(--cp-surface); border: 0; border-right: 2px solid var(--cp-border); }
+.day-button:last-child { border-right: 0; }
+.day-button span { font-family: Arial, Helvetica, sans-serif; font-size: 11px; font-weight: 400; color: var(--cp-text); }
+.day-button strong { font-size: 36px; font-weight: 700; line-height: 1; }
+.day-button[aria-pressed="true"] { border-color: var(--cp-border); color: var(--cp-text); background: var(--cp-yellow); }
+.day-button[aria-pressed="true"] span { color: var(--cp-text); }
+.week-plan-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--cp-accent); margin-top: 4px; }
+.content { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; gap: 28px; padding: 32px 0 40px; }
+.result-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tabs { display: flex; gap: 0; border: 2px solid var(--cp-border); }
+.tab { border: 0; border-right: 2px solid var(--cp-border); background: none; padding: 10px 15px; color: var(--cp-text); font-size: 24px; }
+.tab:last-child { border-right: 0; }
+.tab:hover { background: var(--cp-yellow); }
+.tab[aria-pressed="true"] { border-color: var(--cp-border); color: var(--cp-text); background: var(--cp-pink); }
+.result-count { white-space: nowrap; color: var(--cp-text-muted); font-size: 13px; }
+.filter-row { display: grid; grid-template-columns: 1fr 150px; gap: 8px; margin-top: 18px; }
+.filter-row input { width: 100%; }
+.filter-options { margin-top: 10px; }
+summary { cursor: pointer; min-height: 36px; padding: 6px 0; font-size: 13px; color: var(--cp-text-muted); }
+.filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 0; }
+.filter-checks { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.filter-grid label select { width: 100%; }
+.source-status { padding: 14px 0 18px; font-size: 12px; color: var(--cp-text-muted); border-bottom: 3px solid var(--cp-border); }
+.source-status strong { color: var(--cp-text); font-weight: 600; }
+.source-status a { white-space: nowrap; }
+.source-status .problem { color: var(--cp-danger); }
+.loading { display: inline-flex; align-items: center; gap: 7px; }
+.loading::before { content: ""; height: 8px; width: 8px; border-radius: 50%; background: var(--cp-accent); animation: breathe 1s ease-in-out infinite alternate; }
+@keyframes breathe { to { opacity: .35; } }
+.result { padding: 24px 0; border-bottom: 2px solid var(--cp-border); display: grid; grid-template-columns: 86px minmax(0, 1fr); column-gap: 18px; }
+.result-time { font-variant-numeric: tabular-nums; align-self: start; padding: 8px 5px; border: 2px solid var(--cp-border); background: var(--cp-yellow); text-align: center; }
+.result-time strong { font-family: var(--cp-display-font); font-size: 30px; font-weight: 700; display: block; line-height: 1.1; }
+.result-time span { font-size: 11px; display: block; color: var(--cp-text); }
+.result-time .kind-label { font-size: 11px; margin-top: 6px; }
+.result-top { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
+.result-top h3 { line-height: 1.15; overflow-wrap: anywhere; }
+.result-top .add { min-width: 42px; padding: 7px 12px; }
+.result-location { margin: 4px 0 9px; color: var(--cp-text-muted); font-size: 13px; }
+.result-summary { margin: 9px 0 0; font-size: 14px; max-width: 65ch; }
+.tags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--cp-text-muted); }
+.tag { display: inline-block; border: 1px solid var(--cp-border); border-radius: 0; background: var(--cp-surface-soft); padding: 3px 7px; }
+.baby-tag { background: var(--cp-blue); color: var(--cp-text); }
+.result-details { margin-top: 5px; }
+.detail-body { font-size: 13px; padding: 8px 0 2px; color: var(--cp-text-muted); }
+.detail-body p { margin: 0 0 9px; }
+.detail-body strong { color: var(--cp-text); }
+.detail-links { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 4px; }
+.empty { padding: 40px 10px; text-align: center; }
+.empty p { margin: 10px auto 18px; color: var(--cp-text-muted); max-width: 40ch; }
+.plan { position: sticky; top: 20px; background: var(--cp-bg-elevated); border: 3px solid var(--cp-border); border-radius: 0; overflow: hidden; }
+.plan-head { padding: 20px; border-bottom: 3px solid var(--cp-border); background: var(--cp-pink); }
+.plan-title { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.plan-head p { font-size: 13px; color: var(--cp-text); margin-top: 7px; }
+.save-label { font-size: 11px; color: var(--cp-text); }
+.plan-body { padding: 20px 22px; }
+.plan-empty { padding: 10px 0 20px; }
+.plan-empty h3 { font-size: 26px; margin: 12px 0 6px; }
+.plan-empty p { font-size: 14px; color: var(--cp-text-muted); margin-bottom: 18px; }
+.path-illustration { color: var(--cp-accent); width: 105px; height: 62px; display: block; margin: 6px 0 20px; }
+.plan-stop { padding: 0 0 20px 20px; border-left: 1px solid var(--cp-border-strong); margin-left: 5px; position: relative; }
+.plan-stop::before { content: ""; position: absolute; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--cp-accent); background: var(--cp-bg-elevated); left: -5px; top: 7px; }
+.plan-stop:last-child { padding-bottom: 0; }
+.stop-title { display: flex; gap: 8px; justify-content: space-between; }
+.stop-title strong { font-size: 14px; font-weight: 600; }
+.remove { padding: 0; width: 28px; min-height: 28px; flex-shrink: 0; border: 0; background: none; color: var(--cp-text-muted); }
+.stop-meta { font-size: 12px; color: var(--cp-text-muted); margin-top: 2px; }
+.stop-timing { display: flex; gap: 7px; margin: 8px 0 2px; }
+.stop-timing label { font-size: 11px; flex: 1; }
+.stop-timing input { width: 100%; min-height: 34px; padding: 4px 6px; font-size: 13px; }
+.stop-timing input.time-input { min-height: 44px; font-size: 16px; }
+.notice { padding: 10px 12px; border: 2px solid var(--cp-border); border-radius: 0; font-size: 12px; margin: 12px 0; background: var(--cp-surface); }
+.notice.problem { border-color: var(--cp-danger); }
+.notice p + p { margin-top: 7px; }
+.plan-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 18px; }
+.plan-actions button { flex: 1; font-size: 19px; }
+.break-form { border-top: 1px solid var(--cp-border); margin-top: 18px; padding-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.break-form .wide { grid-column: 1 / -1; }
+.plan-notes { margin-top: 18px; }
+.plan-notes textarea { width: 100%; resize: vertical; font-size: 13px; min-height: 72px; }
+.saved-days { border-top: 2px solid var(--cp-border); padding: 14px 22px; }
+.saved-days select { width: 100%; font-size: 13px; margin-top: 5px; }
+.bottom-note { font-size: 12px; color: var(--cp-text-muted); margin-top: 16px; }
+footer { border-top: 3px solid var(--cp-border); margin: 0 -32px; padding: 24px 32px 36px; display: flex; gap: 28px; justify-content: space-between; background: var(--cp-footer-bg); color: var(--cp-footer-fg); font-size: 12px; }
+footer p { max-width: 75ch; }
+.footer-links { display: flex; gap: 16px; flex-shrink: 0; align-items: flex-start; }
+.footer-links a { color: var(--cp-footer-fg); }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--cp-text); color: var(--cp-surface); border: 2px solid var(--cp-border); border-radius: 0; padding: 12px 20px; z-index: 20; max-width: calc(100vw - 32px); font-size: 14px; }
+.mobile-plan-link { display: none; }
+[hidden] { display: none !important; }
+@media (max-width: 1050px) {
+  .wrap { padding: 24px 24px 0; } .content { gap: 24px; grid-template-columns: minmax(0, 1fr) 300px; }
+  .forecast { display: none; } .planning-controls { grid-template-columns: 1fr 1fr; }
+  .result { grid-template-columns: 72px minmax(0,1fr); column-gap: 12px; }
+  .result-count { display: none; } .tab { padding: 12px; }
+  footer { margin-inline: -24px; padding-inline: 24px; }
+}
+@media (max-width: 760px) {
+  .wrap { padding: 18px 16px 0; border-inline: 0; } .masthead { padding: 18px 16px; gap: 10px; }
+  .masthead h1 { font-size: 44px; } .masthead p { font-size: 12px; line-height: 1.35; max-width: 25ch; }
+  .mark { width: 48px; height: 48px; padding: 6px; border-width: 2px; } .identity { gap: 10px; }
+  .mast-actions .download-label { display: none; } .mast-actions { gap: 4px; }
+  .mast-actions button, .mast-actions a { padding: 8px 10px; font-family: Arial, Helvetica, sans-serif; font-size: 17px; }
+  .hero { padding: 18px 16px; } .planning-controls { grid-template-columns: 1fr; gap: 16px; }
+  .age-container { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+  .age-container .field-title, .age-note { flex-basis: 100%; }
+  .age-container .check { margin-left: auto; font-size: 13px; }
+  .age-note { font-size: 11px; }
+  .week { gap: 0; overflow-x: auto; padding: 0; margin: 18px -16px -18px; }
+  .day-button { min-width: 38px; padding: 8px 3px; }
+  .day-button strong { font-size: 29px; } .day-button span { font-size: 10px; }
+  .content { display: flex; flex-direction: column; gap: 28px; padding-top: 22px; }
+  .discovery, .plan { width: 100%; } .plan { position: static; scroll-margin-top: 16px; }
+  .result-count { display: inline; } .result-header { gap: 4px; }
+  .tab { padding: 10px; font-size: 22px; }
+  .result { grid-template-columns: 66px minmax(0,1fr); column-gap: 12px; padding: 20px 0; }
+  .result-time { padding: 6px 3px; }
+  .result-time strong { font-size: 25px; } .result-top h3 { font-size: 25px; }
+  .result-time .kind-label { font-size: 10px; }
+  .result-top .add { min-width: 46px; padding: 8px; font-size: 19px; flex-shrink: 0; }
+  .result-location { font-size: 12px; }
+  .filter-row { grid-template-columns: minmax(0, 1fr) 130px; }
+  .filter-grid { gap: 10px; }
+  footer { flex-direction: column; gap: 16px; padding: 24px 16px 90px; margin-inline: -16px; }
+  .mobile-plan-link { display: inline-flex; position: fixed; bottom: 18px; right: 18px; z-index: 10; border-width: 3px; }
+  .toast { bottom: 80px; width: max-content; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; scroll-behavior: auto !important; } }
+@media print {
+  body { background: var(--cp-surface); } .mast-actions, .hero, .discovery, footer, .plan-actions, .remove, .saved-days, .mobile-plan-link, .break-form, .bottom-note, .toast { display: none !important; }
+  .content { display: block; } .plan { position: static; border: 0; width: 100%; } .wrap { max-width: 800px; padding-top: 0; border: 0; } .plan-stop { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity">
+      <svg class="mark" viewBox="0 0 44 48" fill="none" aria-hidden="true"><path d="M7 32c0-10 5-17 13-17s12 7 12 13-4 11-11 11H7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="11" cy="41" r="3" fill="currentColor"/><circle cx="29" cy="41" r="3" fill="currentColor"/><path d="M20 15V6c9 0 16 8 16 18H8M5 22H1" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M36 8v-5m-2.5 2.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <div><h1>Little Days</h1><p>Copenhagen, at your little one's pace.</p></div>
+    </div>
+    <div class="mast-actions">
+      <button id="theme" class="quiet" aria-label="Switch light or dark theme" title="Switch theme">◐</button>
+      <button id="download" title="Download a standalone copy"><span aria-hidden="true">↓</span><span class="download-label">Keep a copy</span></button>
+    </div>
+  </header>
+<div class="wrap">
+  <main>
+    <section class="hero" aria-label="Choose a day and age">
+      <div class="planning-controls">
+        <div>
+          <label for="date">Let's go out on</label>
+          <div class="date-line" style="margin-top:7px"><input id="date" type="date" required aria-label="Planning date"><button id="today">Today</button></div>
+        </div>
+        <div class="age-container">
+          <span class="field-title">Your little one's age</span>
+          <div class="age-line"><input id="age" type="number" min="0" max="180" step="1" value="0" aria-label="Age in months on the selected day"><label for="age">months <span class="muted small" id="age-description"></span></label></div>
+          <label class="check" style="margin-top:7px"><input type="checkbox" id="grow" checked> Grow with the date</label>
+          <p class="age-note" id="age-note"></p>
+        </div>
+        <div class="forecast">
+          <strong>A little room for the unexpected.</strong>
+          <p>Pick one good outing. Leave space for a feed, a nap, or simply heading home.</p>
+        </div>
+      </div>
+      <nav class="week" id="week" aria-label="Choose a day this week"></nav>
+    </section>
+    <div class="content">
+      <section class="discovery" aria-label="Find events and places">
+        <div class="result-header">
+          <nav class="tabs" aria-label="Type of outing">
+            <button class="tab" data-kind="all" aria-pressed="true">Everything</button>
+            <button class="tab" data-kind="event" aria-pressed="false">Events</button>
+            <button class="tab" data-kind="place" aria-pressed="false">Places</button>
+          </nav>
+          <span class="result-count" id="count" aria-live="polite"></span>
+        </div>
+        <div class="filter-row">
+          <input id="search" type="search" aria-label="Search outings" placeholder="Search play, music, a place…">
+          <select id="area" aria-label="Neighbourhood">
+            <option value="">All Copenhagen</option><option>Nørrebro</option><option>Nordvest</option><option>Vesterbro</option><option>Frederiksberg</option><option>City centre</option><option>Østerbro</option><option>Amager</option><option>Brønshøj</option><option>Valby</option><option>Vanløse</option><option>Other / not stated</option>
+          </select>
+        </div>
+        <div class="filter-checks" style="margin-top:10px">
+          <label class="check"><input type="checkbox" id="baby"> Baby-focused only</label>
+          <label class="check"><input type="checkbox" id="free"> Free only</label>
+          <label class="check"><input type="checkbox" id="remaining" checked> Still possible today</label>
+        </div>
+        <details class="filter-options">
+          <summary>Time, indoor / outdoor &amp; age certainty</summary>
+          <div class="filter-grid">
+            <label>From (24h)<input type="text" class="time-input" id="from" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" spellcheck="false" aria-label="Available from, 24-hour time" aria-describedby="from-error"><span id="from-error" class="time-error" aria-live="polite" hidden></span></label>
+            <label>Until (24h)<input type="text" class="time-input" id="until" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" spellcheck="false" aria-label="Available until, 24-hour time" aria-describedby="until-error"><span id="until-error" class="time-error" aria-live="polite" hidden></span></label>
+            <label>Setting<select id="environment"><option value="">Any setting</option><option>Indoor</option><option>Outdoor</option><option>Not stated</option></select></label>
+            <label>Age guidance<select id="certainty"><option value="include">Include unstated ages</option><option value="known">Published / venue age guidance only</option></select></label>
+          </div>
+          <p class="small muted">Time filters require a known start and end. “All ages” is not the same as a baby activity.</p>
+        </details>
+        <div class="source-status" id="source-status" aria-live="polite"></div>
+        <div id="results"></div>
+        <p class="bottom-note">Venue hours are regular published hours, not a promise of access. Holidays, closures and ticket availability can change. Every outing links to its source.</p>
+      </section>
+      <aside class="plan" id="plan" aria-label="Your saved day plan">
+        <div class="plan-head">
+          <div class="plan-title"><h2>Your little day</h2><span class="save-label" id="save-label">Saved on this device</span></div>
+          <p id="plan-date"></p>
+          <p id="plan-time-help">24-hour time · 00:00 midnight · 12:00 noon</p>
+        </div>
+        <div class="plan-body">
+          <div id="plan-stops"></div>
+          <div id="plan-warnings"></div>
+          <div class="plan-actions"><button id="add-break">+ Nap / feed / break</button><button id="export" title="Download this day's calendar file">Export day ↗</button></div>
+          <form id="break-form" class="break-form" hidden>
+            <label class="wide">Break name<input id="break-name" value="Nap / feed break" maxlength="100" required></label>
+            <label>Start (24h)<input id="break-time" type="text" class="time-input" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" spellcheck="false" value="12:00" aria-describedby="break-time-error" required><span id="break-time-error" class="time-error" aria-live="polite" hidden></span></label>
+            <label>Minutes<input id="break-duration" type="number" min="5" max="240" value="45" required></label>
+            <button type="submit" class="primary wide">Add break</button>
+          </form>
+          <label class="plan-notes">A note for the day<textarea id="notes" placeholder="Packing, meeting someone, a backup plan…" rows="2"></textarea></label>
+          <p class="bottom-note">Nothing is booked. Travel times are not calculated; allow extra time with a pram.</p>
+        </div>
+        <div class="saved-days">
+          <label for="saved-days">Your other days</label>
+          <select id="saved-days"><option value="">No other plans yet</option></select>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer>
+    <p>Made for little outings, not packed schedules. Events come from Kultur &amp; Fritid N and Børn i byen; venue details come from their own pages. Not an exhaustive city calendar. Plans and age settings stay in this browser.</p>
+    <div class="footer-links"><a href="https://kulturogfritidn.kk.dk/det-sker?group%5B0%5D=204&amp;free=all&amp;title=For%20b%C3%B8rn" target="_blank" rel="noopener noreferrer">Kultur &amp; Fritid N ↗</a><a id="bib-link" href="https://bornibyen.dk/koebenhavn/events" target="_blank" rel="noopener noreferrer">Børn i byen ↗</a></div>
+  </footer>
+</div>
+<a href="#plan" class="button primary mobile-plan-link" id="mobile-plan">Your day · 0</a>
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript><p>This planner needs JavaScript. You can still open the two source calendars using the links above.</p></noscript>
+<script id="snapshot" type="application/json">__PLANNER_DATA__</script>
+<script id="time-format">
+function normalizeTime(value) {
+  const text=value.trim();
+  const separated=/^(\d{1,2}):(\d{2})$/.exec(text);
+  let hour,minute;
+  if (separated) {
+    hour=Number(separated[1]);minute=Number(separated[2]);
+  } else if (/^\d{1,4}$/.test(text)) {
+    hour=Number(text.length<=2?text:text.slice(0,-2));
+    minute=text.length<=2?0:Number(text.slice(-2));
+  } else return null;
+  if (hour>23||minute>59) return null;
+  return `${String(hour).padStart(2,"0")}:${String(minute).padStart(2,"0")}`;
+}
+function validTime(value) {
+  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("snapshot").textContent);
+const KEY = "little-days-v1";
+const ZONE = "Europe/Copenhagen";
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = value => { try { const u = new URL(value); return ["https:","http:"].includes(u.protocol) ? u.href : "#"; } catch { return "#"; } };
+const link = (url, text) => `<a href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
+const iso = d => new Intl.DateTimeFormat("en-CA", {timeZone: ZONE, year:"numeric", month:"2-digit", day:"2-digit"}).format(d);
+const today = () => iso(new Date());
+const timeNow = () => new Intl.DateTimeFormat("en-GB", {timeZone: ZONE, hour:"2-digit", minute:"2-digit", hourCycle:"h23"}).format(new Date());
+const asDate = value => new Date(`${value}T12:00:00Z`);
+const dateLabel = (value, options={weekday:"short",day:"numeric",month:"short"}) => new Intl.DateTimeFormat("en-GB", {...options,timeZone:ZONE}).format(asDate(value));
+const addDays = (value, count) => { const d=asDate(value); d.setUTCDate(d.getUTCDate()+count); return d.toISOString().slice(0,10); };
+const minutes = value => value ? Number(value.split(":")[0])*60+Number(value.split(":")[1]) : null;
+const timeString = value => `${String(Math.floor(value/60)).padStart(2,"0")}:${String(value%60).padStart(2,"0")}`;
+const ageText = n => n<24 ? `${n} months` : `${Math.floor(n/12)} years${n%12 ? ` ${n%12} months` : ""}`;
+const baseProfile = {months:0, reference:today(), grow:true};
+let storageOk = true;
+let stored = {};
+try {
+  stored = JSON.parse(localStorage.getItem(KEY) || "{}");
+  if (!stored || typeof stored !== "object" || Array.isArray(stored)) throw new Error("Unrecognised saved plan");
+} catch (error) {
+  storageOk = false;
+  console.error("Could not read saved plans", error);
+}
+const state = {
+  date: today(), kind:"all", query:"", area:"", environment:"", baby:false, free:false,
+  remaining:true, certainty:"include", from:"", until:"",
+  profile: {...baseProfile, ...(stored.profile || {})},
+  plans: stored.plans && typeof stored.plans==="object" && !Array.isArray(stored.plans) ? stored.plans : {},
+  days: {...DATA.days}, loading:false, loadError:"", request:0
+};
+if (!Number.isInteger(state.profile.months) || state.profile.months<0 || state.profile.months>180 || !/^\d{4}-\d{2}-\d{2}$/.test(state.profile.reference)) state.profile={...baseProfile};
+let visible = [];
+let allItems = [];
+let toastTimer;
+function toast(message) {
+  $("toast").textContent=message; $("toast").hidden=false;
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>$("toast").hidden=true,4200);
+}
+function save() {
+  try { localStorage.setItem(KEY,JSON.stringify({profile:state.profile,plans:state.plans})); storageOk=true; }
+  catch(error) { storageOk=false; console.error("Could not save plans",error); toast("Browser storage is unavailable. Export your day before closing."); }
+  $("save-label").textContent=storageOk?"Saved on this device":"Not saved · export your day";
+}
+function ageOn(day) {
+  if (!state.profile.grow) return state.profile.months;
+  const start=asDate(state.profile.reference), end=asDate(day);
+  let delta=(end.getUTCFullYear()-start.getUTCFullYear())*12+end.getUTCMonth()-start.getUTCMonth();
+  const lastDay=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+1,0)).getUTCDate();
+  if (end.getUTCDate()<Math.min(start.getUTCDate(),lastDay)) delta--;
+  return Math.max(0,state.profile.months+delta);
+}
+function easter(year) {
+  const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  const month=Math.floor((h+l-7*m+114)/31),day=(h+l-7*m+114)%31+1;
+  return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+}
+function holiday(day) {
+  const suffix=day.slice(5);
+  if (["01-01","12-25","12-26"].includes(suffix)) return true;
+  const e=easter(Number(day.slice(0,4)));
+  return [-3,-2,0,1,39,49,50].some(offset=>addDays(e,offset)===day);
+}
+function placeHours(place, day) {
+  const d=asDate(day), weekday=d.getUTCDay(), month=d.getUTCMonth()+1, suffix=day.slice(5);
+  let hours=place.hours?.[weekday] ?? null;
+  let reason="";
+  if (place.hoursRule==="assistens") hours=["07:00",month>=4&&month<=9?"22:00":"19:00"];
+  if (place.hoursRule==="kube") {
+    if (holiday(day)||["06-05","12-23","12-24","12-31"].includes(suffix)) return {hours:[],reason:"Published closure",uncertain:false};
+    if (["12-27","12-28","12-29","12-30"].includes(suffix)) hours=["10:00","15:00"];
+    else if (month===7) hours=[weekday===0||weekday===6?"09:00":"11:00",weekday===0?"15:00":"16:00"];
+    else if (month===6||month===8) hours=[weekday===0||weekday===6?"09:00":"11:00",weekday===0?"15:00":"19:00"];
+    else hours=[weekday===0||weekday===6?"09:00":"10:00",weekday===0?"15:00":"20:00"];
+  }
+  if (place.exceptions?.[day]) { hours=place.exceptions[day]; reason="Published exception"; }
+  const ageDays=(asDate(today())-asDate(place.checked))/(86400*1000);
+  let uncertain=ageDays>30 || day>addDays(place.checked,30);
+  if (holiday(day) && place.hoursRule!=="assistens" && place.hoursRule!=="kube") { uncertain=true;reason="Holiday · confirm hours"; }
+  if (uncertain&&!reason) reason="Future / older hours · reconfirm";
+  return {hours,reason,uncertain};
+}
+function itemsForDay() {
+  const events=(state.days[state.date]?.events || []).map(item=>({...item}));
+  const places=DATA.places.map(place=>{
+    const availability=placeHours(place,state.date);
+    return {...place,id:`place:${place.id}`,date:state.date,start:availability.hours?.[0]||null,end:availability.hours?.[1]||null,
+      closed:Array.isArray(availability.hours)&&availability.hours.length===0,hoursReason:availability.reason,hoursUncertain:availability.uncertain};
+  });
+  return [...events,...places];
+}
+function matches(item) {
+  const age=ageOn(state.date);
+  if (state.kind!=="all"&&item.kind!==state.kind) return false;
+  if (state.area&&item.area!==state.area) return false;
+  if (state.environment&&item.environment!==state.environment) return false;
+  if (state.baby&&!item.baby) return false;
+  if (state.free&&item.free!==true) return false;
+  if (item.ageMin!=null&&age<item.ageMin) return false;
+  if (item.ageMax!=null&&age>item.ageMax) return false;
+  if (state.certainty==="known"&&item.ageMin==null) return false;
+  if (item.cancelled||item.soldOut||item.closed) return false;
+  if (state.query && ![item.title,item.venue,item.summary,item.category,item.area].join(" ").toLocaleLowerCase().includes(state.query.toLocaleLowerCase())) return false;
+  let earliest=state.from?minutes(state.from):0;
+  const latest=state.until?minutes(state.until):1440;
+  if (state.remaining&&state.date===today()) {
+    if (item.flexible) earliest=Math.max(earliest,minutes(timeNow()));
+    else if (item.start&&item.start<timeNow()) return false;
+    if (item.end&&item.end<=timeNow()) return false;
+  }
+  const start=minutes(item.start),end=minutes(item.end);
+  if (state.from||state.until) {
+    if (start==null||end==null) return false;
+    if (item.flexible) return Math.max(start,earliest)+Math.min(item.duration||45,end-start)<=Math.min(end,latest);
+    return start>=earliest&&end<=latest;
+  }
+  if (item.flexible&&start!=null&&end!=null&&Math.max(start,earliest)+15>end) return false;
+  return true;
+}
+function activePlan() {
+  if (!state.plans[state.date]) state.plans[state.date]={stops:[],notes:""};
+  const plan=state.plans[state.date];
+  if (!Array.isArray(plan.stops)) plan.stops=[];
+  return plan;
+}
+function renderControls() {
+  $("date").value=state.date; $("age").value=ageOn(state.date); $("grow").checked=state.profile.grow;
+  $("age-description").textContent=ageOn(state.date)>=24?`(${ageText(ageOn(state.date))})`:"";
+  $("age-note").textContent=state.profile.grow?`Approximate: ${state.profile.months} months on ${dateLabel(state.profile.reference,{day:"numeric",month:"short",year:"numeric"})}. Edit the age to recalibrate.`:"Age stays fixed while you browse dates.";
+  const start=state.date>=today()&&state.date<=addDays(today(),6)?today():state.date;
+  $("week").innerHTML=Array.from({length:7},(_,i)=>{
+    const day=addDays(start,i), hasPlan=state.plans[day]?.stops?.length;
+    return `<button class="day-button" data-day="${day}" aria-pressed="${day===state.date}" aria-label="${esc(dateLabel(day))}${hasPlan?", has saved plan":""}"><span>${day===today()?"Today":dateLabel(day,{weekday:"short"})}</span><strong>${asDate(day).getUTCDate()}</strong><span>${dateLabel(day,{month:"short"})}</span>${hasPlan?'<i class="week-plan-dot" aria-hidden="true"></i>':""}</button>`;
+  }).join("");
+  document.querySelectorAll("[data-kind]").forEach(button=>button.setAttribute("aria-pressed",button.dataset.kind===state.kind));
+  $("bib-link").href=`https://bornibyen.dk/koebenhavn/events/on/${state.date}?size=100&type=Event`;
+  $("remaining").disabled=state.date!==today();
+}
+function sourceStatus() {
+  const day=state.days[state.date];
+  let text="";
+  if (state.loading) text='<span class="loading">Looking up this day on both calendars…</span> ';
+  if (state.loadError) text+=`<p class="problem">${esc(state.loadError)}</p>`;
+  if (day) {
+    const checked=new Date(day.checked);
+    const fetched=`${new Intl.DateTimeFormat("en-GB",{timeZone:ZONE,day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(checked)}`;
+    text+=`<strong>${day.events.length} event listings</strong> checked ${esc(fetched)}. `;
+    const failures=day.sources.filter(s=>!s.ok);
+    if (failures.length) text+=`<p class="problem">${esc(failures.map(s=>`${s.name}: ${s.error}`).join(" · "))}</p>`;
+    const warnings=day.sources.flatMap(s=>s.warnings||[]);
+    if (warnings.length) text+=`<details><summary>${warnings.length} listing${warnings.length===1?"":"s"} with unclear dates omitted</summary>${warnings.map(w=>`<p>${esc(w)}</p>`).join("")}</details>`;
+  } else if (!state.loading) {
+    text+="<strong>No event snapshot for this date.</strong> That does not mean there are no events. ";
+  }
+  text+=`<span>Regular venue hours checked 18 Nov 2026.</span> `;
+  if (location.protocol!=="file:") text+='<button id="refresh" class="quiet" style="font-size:12px;padding:2px 6px;min-height:28px" '+(state.loading?'disabled':'')+'>Refresh events ↻</button>';
+  else text+=`<span>Offline copy: use the live local planner or ${link($("bib-link").href,"open the date's calendar")} for updates.</span>`;
+  $("source-status").innerHTML=text;
+}
+function renderResults() {
+  allItems=itemsForDay();
+  visible=allItems.filter(matches).sort((a,b)=>{
+    const score=item=>(item.baby?0:10)+(item.kind==="place"?3:0)+(!item.baby&&item.ageMin==null?4:0)+(item.start?0:5);
+    return score(a)-score(b)||(a.start||"99").localeCompare(b.start||"99")||a.title.localeCompare(b.title);
+  });
+  $("count").textContent=`${visible.length} ${visible.length===1?"idea":"ideas"}`;
+  if (state.from&&state.until&&state.from>=state.until) {
+    $("results").innerHTML='<div class="empty"><h3>Give your day a little more room.</h3><p>“Until” needs to be later than “From”.</p></div>';
+    return;
+  }
+  if (!visible.length) {
+    $("results").innerHTML=`<div class="empty"><h3>No matching outings ${state.kind==="event"?"listed":""}.</h3><p>Try a wider time window or fewer filters. Future event calendars may not be published yet.</p><button id="reset-filters">Reset filters</button></div>`;
+    return;
+  }
+  const selected=new Set(activePlan().stops.map(stop=>stop.itemId));
+  $("results").innerHTML=visible.map(item=>{
+    const chosen=selected.has(item.id);
+    const timeLabel=item.start||"Check";
+    const timing=item.end?`until ${item.end}`:item.start?"end not stated":"time not stated";
+    const facilities=item.facilities?.length?`<p><strong>Published facilities:</strong> ${esc(item.facilities.join(" · "))}</p>`:"<p>Pram access and baby-changing facilities are not verified for this outing.</p>";
+    const sourceChecked=String(item.checked).slice(0,10);
+    return `<article class="result">
+      <div class="result-time"><strong>${esc(timeLabel)}</strong><span>${esc(timing)}</span><span class="kind-label">${item.kind==="place"?"Usual hours":item.flexible?"Drop-in window":"Listed event"}</span></div>
+      <div>
+        <div class="result-top"><h3>${esc(item.title)}</h3><button class="add ${chosen?"":"primary"}" data-add="${esc(item.id)}" ${chosen?"disabled":""} aria-label="${chosen?"Added":"Add"} ${esc(item.title)} to your day">${chosen?"✓":"+ Add"}</button></div>
+        <p class="result-location">${esc(item.venue)}${item.area?` · ${esc(item.area)}`:""}</p>
+        <div class="tags">${item.baby?'<span class="tag baby-tag">Baby-friendly</span>':""}<span>${esc(item.ageLabel)}</span><span>${esc(item.price)}</span>${item.environment!=="Not stated"?`<span>${esc(item.environment)}</span>`:""}</div>
+        ${item.summary?`<p class="result-summary">${esc(item.summary)}</p>`:""}
+        ${item.hoursReason?`<p class="small muted" style="margin-top:8px">${esc(item.hoursReason)}</p>`:""}
+        <details class="result-details"><summary>Practical details &amp; source</summary><div class="detail-body">
+          <p><strong>${esc(item.booking)}</strong></p>
+          ${item.address?`<p>${esc(item.address)}</p>`:"<p>Address not verified; open the source for directions.</p>"}
+          <p>${esc(item.ageBasis)}</p>
+          ${item.hoursLabel?`<p><strong>Hours:</strong> ${esc(item.hoursLabel)}</p>`:""}
+          ${facilities}
+          ${item.notes?`<p>${esc(item.notes)}</p>`:""}
+          ${item.detailWarning?`<p>${esc(item.detailWarning)}</p>`:""}
+          <p>${esc(item.source)} · checked ${esc(sourceChecked)}. ${item.kind==="event"?"Listed does not mean tickets are available.":"Hours may change; verify before leaving."}</p>
+          <div class="detail-links">${link(item.url,"Check source")}${item.bookingUrl?link(item.bookingUrl,"Organiser / tickets"):""}${item.infoUrl?link(item.infoUrl,"About this place"):""}${item.address?link(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.venue+" "+item.address)}`,"Map"):""}</div>
+        </div></details>
+      </div></article>`;
+  }).join("");
+}
+function warningsFor(stops) {
+  const warnings=[];
+  const ordered=[...stops].sort((a,b)=>a.start.localeCompare(b.start));
+  for (let i=0;i<ordered.length;i++) {
+    const stop=ordered[i], start=minutes(stop.start),end=minutes(stop.end);
+    if (start==null||end==null||end<=start) warnings.push(`${stop.title}: end must be later than start.`);
+    if (stop.kind!=="break") {
+      const current=allItems.find(item=>item.id===stop.itemId);
+      if (current?.cancelled||current?.soldOut||current?.closed) warnings.push(`${stop.title}: now listed as cancelled, full or closed.`);
+      if (stop.windowStart&&stop.flexible&&(stop.start<stop.windowStart||stop.end>stop.windowEnd)) warnings.push(`${stop.title}: outside its published window (${stop.windowStart}–${stop.windowEnd}).`);
+      if (!stop.flexible&&stop.windowStart&&stop.start!==stop.windowStart) warnings.push(`${stop.title}: the published start is ${stop.windowStart}; changing your plan does not move the event.`);
+      if (!stop.flexible&&stop.windowEnd&&stop.end>stop.windowEnd) warnings.push(`${stop.title}: your planned end is later than the listed event end.`);
+      if (!stop.windowStart||!stop.windowEnd) warnings.push(`${stop.title}: hours or end time are unverified. Your plan time is an estimate.`);
+      if (stop.hoursUncertain) warnings.push(`${stop.title}: reconfirm hours for this date.`);
+      if (stop.ageMin!=null&&ageOn(state.date)<stop.ageMin||stop.ageMax!=null&&ageOn(state.date)>stop.ageMax) warnings.push(`${stop.title}: outside the selected age range.`);
+      if (state.date===today()&&stop.start<timeNow()) warnings.push(`${stop.title}: the planned start has passed.`);
+      if (current&&stop.windowStart&&current.start!==stop.windowStart) warnings.push(`${stop.title}: the source time changed; remove and add this stop again.`);
+      if (stop.kind==="event"&&state.days[state.date]?.complete&&!current) warnings.push(`${stop.title}: no longer in the refreshed listings. Recheck the source.`);
+    }
+    for (let j=0;j<i;j++) {
+      const earlier=ordered[j];
+      if (start<minutes(earlier.end)&&end>minutes(earlier.start)) warnings.push(`${earlier.title} overlaps ${stop.title}.`);
+    }
+    if (i>0) {
+      const previous=ordered[i-1], gap=start-minutes(previous.end);
+      if (gap>=0&&gap<20&&stop.kind!=="break"&&previous.kind!=="break"&&stop.venue!==previous.venue) warnings.push(`Only ${gap} min between ${previous.title} and ${stop.title}. Check travel time.`);
+    }
+  }
+  return [...new Set(warnings)];
+}
+function renderPlanWarnings() {
+  const warnings=warningsFor(activePlan().stops);
+  $("plan-warnings").innerHTML=warnings.length?`<div class="notice problem">${warnings.map(w=>`<p>${esc(w)}</p>`).join("")}</div>`:"";
+}
+function renderPlan() {
+  const plan=activePlan();
+  $("plan-date").textContent=dateLabel(state.date,{weekday:"long",day:"numeric",month:"long"});
+  $("save-label").textContent=storageOk?"Saved on this device":"Not saved · export your day";
+  const ordered=[...plan.stops].sort((a,b)=>a.start.localeCompare(b.start));
+  $("plan-stops").innerHTML=ordered.length?ordered.map(stop=>`
+    <div class="plan-stop" data-stop="${esc(stop.id)}">
+      <div class="stop-title"><strong>${esc(stop.title)}</strong><button class="remove" data-remove="${esc(stop.id)}" aria-label="Remove ${esc(stop.title)}">×</button></div>
+      <p class="stop-meta">${esc(stop.kind==="break"?"Room to pause":stop.venue||stop.area||"Check the source")}</p>
+      <div class="stop-timing">${["start","end"].map(part=>`<label>${part==="start"?"Start":"End"}<input type="text" class="time-input" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" spellcheck="false" value="${esc(stop[part])}" data-time="${part}" data-stop-id="${esc(stop.id)}" aria-label="${part==="start"?"Start":"End"} time for ${esc(stop.title)}, 24-hour time" aria-describedby="plan-time-help ${esc(stop.id)}-${part}-error" required><span id="${esc(stop.id)}-${part}-error" class="time-error" aria-live="polite" hidden></span></label>`).join("")}</div>
+      ${stop.estimated?'<p class="stop-meta">End time estimated · edit as needed</p>':""}
+      ${stop.url?`<p class="stop-meta">${link(stop.url,"Source")}</p>`:""}
+    </div>`).join(""):`
+    <div class="plan-empty"><svg class="path-illustration" viewBox="0 0 110 64" fill="none" aria-hidden="true"><path d="M10 48c0-34 40-45 44-17s40 25 46-17" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5"/><circle cx="10" cy="48" r="5" stroke="currentColor" stroke-width="2"/><circle cx="54" cy="31" r="5" stroke="currentColor" stroke-width="2"/><circle cx="100" cy="14" r="5" fill="currentColor"/></svg><h3>One outing is a good day.</h3><p>Add something you like, then leave some breathing room. Your plans stay here as you explore other dates.</p><button id="suggest" class="primary">Give me a gentle start</button></div>`;
+  renderPlanWarnings();
+  if (document.activeElement!==$("notes")) $("notes").value=plan.notes||"";
+  $("export").disabled=!plan.stops.length;
+  const days=Object.entries(state.plans).filter(([,p])=>p.stops?.length||p.notes).sort(([a],[b])=>a.localeCompare(b));
+  $("saved-days").innerHTML='<option value="">Choose a saved day…</option>'+days.map(([day,p])=>`<option value="${esc(day)}">${esc(dateLabel(day,{weekday:"short",day:"numeric",month:"short",year:"numeric"}))} · ${p.stops.length} stops</option>`).join("");
+  $("mobile-plan").textContent=`Your day · ${plan.stops.length}`;
+}
+function render() { renderControls(); sourceStatus(); renderResults(); renderPlan(); }
+async function loadDay(force=false) {
+  if (location.protocol==="file:") { render(); return; }
+  const day=state.date, cached=state.days[day];
+  if (!force&&cached&&Date.now()-new Date(cached.checked).getTime()<30*60*1000) { render(); return; }
+  const request=++state.request; state.loading=true; state.loadError=""; sourceStatus();
+  try {
+    const response=await fetch(`/api/events?date=${encodeURIComponent(day)}${force?"&refresh=1":""}`,{signal:AbortSignal.timeout(120000)});
+    if (!response.ok) throw new Error(`Local lookup returned ${response.status}`);
+    const result=await response.json();
+    if (!Array.isArray(result.events)||result.date!==day) throw new Error("Unexpected calendar response");
+    if (request!==state.request) return;
+    const failures=result.sources.filter(s=>!s.ok);
+    if (failures.length&&cached) {
+      // Keep old listings only for a failing source, explicitly marked as stale.
+      const failedNames=new Set(failures.map(s=>s.name));
+      result.events.push(...cached.events.filter(e=>failedNames.has(e.source)).map(e=>({...e,detailWarning:"Refresh failed; this is a previously saved listing. Check the source."})));
+    }
+    state.days[day]=result;
+    if (failures.length) state.loadError="Some sources could not be refreshed. Results may be incomplete or include older listings.";
+  } catch(error) {
+    if (request!==state.request) return;
+    state.loadError=cached?"Live lookup failed. Showing the saved snapshot; check source links before leaving.":"Live lookup failed. Places are still available; use the source calendars for events.";
+    console.error("Calendar lookup failed",error);
+  } finally {
+    if (request===state.request) { state.loading=false; render(); }
+  }
+}
+function setDate(day) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)||Number.isNaN(asDate(day).getTime())) return;
+  state.request++; state.loading=false; state.loadError=""; state.date=day;
+  render(); loadDay();
+}
+function createStop(item, forcedStart) {
+  let start=forcedStart||item.start||state.from||"10:00";
+  const duration=item.duration||45;
+  if (item.flexible) {
+    let earliest=Math.max(minutes(start),minutes(state.from)||0);
+    if (state.date===today()) earliest=Math.max(earliest,Math.ceil(minutes(timeNow())/15)*15);
+    start=timeString(earliest);
+  }
+  let end=item.flexible?timeString(Math.min(minutes(start)+duration,item.end?minutes(item.end):1439)):item.end||timeString(Math.min(minutes(start)+duration,1439));
+  if (minutes(end)<=minutes(start)) { toast("There isn't enough time left in this opening window."); return null; }
+  return {id:crypto.randomUUID(),itemId:item.id,title:item.title,kind:item.kind,venue:item.venue,area:item.area,url:item.url,
+    start,end,windowStart:item.start,windowEnd:item.end,flexible:item.flexible,estimated:!item.end,
+    hoursUncertain:item.hoursUncertain,ageMin:item.ageMin,ageMax:item.ageMax};
+}
+function addItem(item) {
+  const plan=activePlan();
+  if (plan.stops.some(s=>s.itemId===item.id)) return;
+  const stop=createStop(item);
+  if (!stop) return;
+  plan.stops.push(stop); save(); render(); toast(`Added ${item.title}.`);
+}
+function suggest() {
+  const candidate=visible.find(item=>item.baby&&item.start&&item.end&&!item.hoursUncertain&&!item.detailWarning&&
+    (item.kind==="place"||item.flexible||state.date!==today()||item.start>=timeNow())&&item.free===true)
+    || visible.find(item=>item.start&&item.end&&item.flexible&&!item.hoursUncertain);
+  if (!candidate) { toast("No verified time window matches. Pick a place or widen your filters."); return; }
+  const stop=createStop(candidate);
+  if (!stop) return;
+  activePlan().stops.push(stop);
+  const start=minutes(stop.end)+15;
+  if (start+45<1440) activePlan().stops.push({id:crypto.randomUUID(),kind:"break",title:"Feed / nap / head home",start:timeString(start),end:timeString(start+45)});
+  save(); render(); toast("One outing and a break added. Adjust it around your day.");
+}
+function downloadFile(content,name,type) {
+  const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");
+  a.href=url; a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+const icalEscape = value => String(value||"").replace(/\\/g,"\\\\").replace(/\r?\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
+function foldLine(line) {
+  const encoder=new TextEncoder(); let output="",part="";
+  for (const char of line) {
+    if (encoder.encode(part+char).length>73) {output+=part+"\r\n ";part="";}
+    part+=char;
+  }
+  return output+part;
+}
+function calendarText(day,plan) {
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Little Days//Copenhagen planner//EN","CALSCALE:GREGORIAN",
+    "BEGIN:VTIMEZONE","TZID:Europe/Copenhagen","BEGIN:DAYLIGHT","DTSTART:19700329T020000","TZOFFSETFROM:+0100","TZOFFSETTO:+0200","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU","END:DAYLIGHT",
+    "BEGIN:STANDARD","DTSTART:19701025T030000","TZOFFSETFROM:+0200","TZOFFSETTO:+0100","RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU","END:STANDARD","END:VTIMEZONE"];
+  for (const stop of plan.stops) {
+    lines.push("BEGIN:VEVENT",`UID:${stop.id}@little-days.local`,`DTSTAMP:${stamp}`,
+      `DTSTART;TZID=Europe/Copenhagen:${day.replace(/-/g,"")}T${stop.start.replace(":","")}00`,
+      `DTEND;TZID=Europe/Copenhagen:${day.replace(/-/g,"")}T${stop.end.replace(":","")}00`,
+      `SUMMARY:${icalEscape(stop.title)}`,`LOCATION:${icalEscape(stop.venue)}`,
+      `DESCRIPTION:${icalEscape([stop.url,plan.notes,"Personal plan only. Nothing booked; reconfirm hours and availability."].filter(Boolean).join("\n"))}`,"END:VEVENT");
+  }
+  lines.push("END:VCALENDAR");
+  return lines.map(foldLine).join("\r\n")+"\r\n";
+}
+function resetFilters() {
+  Object.assign(state,{kind:"all",query:"",area:"",environment:"",baby:false,free:false,remaining:true,certainty:"include",from:"",until:""});
+  for (const id of ["search","area","environment","from","until"]) $(id).value="";
+  for (const id of ["from","until"]) timeFieldError($(id),"");
+  $("baby").checked=false; $("free").checked=false; $("remaining").checked=true; $("certainty").value="include"; render();
+}
+document.addEventListener("click",event=>{
+  const button=event.target.closest("button"); if(!button) return;
+  if(button.dataset.day) setDate(button.dataset.day);
+  if(button.dataset.kind) {state.kind=button.dataset.kind;render();}
+  if(button.dataset.add) {const item=allItems.find(i=>i.id===button.dataset.add);if(item)addItem(item);}
+  if(button.dataset.remove) {const plan=activePlan();plan.stops=plan.stops.filter(s=>s.id!==button.dataset.remove);save();render();}
+  if(button.id==="refresh") loadDay(true);
+  if(button.id==="suggest") suggest();
+  if(button.id==="reset-filters") resetFilters();
+});
+function timeFieldError(input,message) {
+  input.setCustomValidity(message);
+  input.setAttribute("aria-invalid",message?"true":"false");
+  const hint=input.parentElement.querySelector(".time-error");
+  if(hint) {hint.textContent=message;hint.hidden=!message;}
+}
+function readTimeInput(input) {
+  const value=!input.required&&!input.value.trim()?"":normalizeTime(input.value);
+  timeFieldError(input,value===null?"Not applied. Use 24-hour time, e.g. 09:30 or 1330.":"");
+  if(value!==null) input.value=value;
+  return value;
+}
+document.addEventListener("input",event=>{
+  if(event.target instanceof HTMLInputElement&&event.target.classList.contains("time-input")) timeFieldError(event.target,"");
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&event.target instanceof HTMLInputElement&&event.target.classList.contains("time-input")&&!event.target.form) {
+    event.preventDefault();event.target.blur();
+  }
+});
+$("today").addEventListener("click",()=>setDate(today()));
+$("date").addEventListener("change",()=>setDate($("date").value));
+$("age").addEventListener("change",()=>{
+  const months=Number($("age").value);
+  if (!$("age").value||!Number.isInteger(months)||months<0||months>180) {$("age").value=ageOn(state.date);toast("Choose an age between 0 and 180 months.");return;}
+  state.profile.months=months;state.profile.reference=state.date;save();render();
+});
+$("grow").addEventListener("change",()=>{
+  const current=ageOn(state.date);
+  state.profile={months:current,reference:state.date,grow:$("grow").checked};save();render();
+});
+for (const [id,key] of [["search","query"],["area","area"],["environment","environment"],["certainty","certainty"]]) {
+  $(id).addEventListener(id==="search"?"input":"change",()=>{state[key]=$(id).value;renderResults();});
+}
+for(const id of ["from","until"]) $(id).addEventListener("change",()=>{
+  const value=readTimeInput($(id));
+  if(value!==null) {state[id]=value;renderResults();}
+});
+for(const id of ["baby","free","remaining"]) $(id).addEventListener("change",()=>{state[id]=$(id).checked;renderResults();});
+$("notes").addEventListener("input",()=>{activePlan().notes=$("notes").value;save();});
+$("saved-days").addEventListener("change",()=>{if($("saved-days").value)setDate($("saved-days").value);});
+$("plan-stops").addEventListener("change",event=>{
+  const input=event.target;
+  if(!input.dataset.time)return;
+  const stop=activePlan().stops.find(s=>s.id===input.dataset.stopId);
+  if(!stop)return;
+  const value=readTimeInput(input);
+  if(value===null)return;
+  stop[input.dataset.time]=value;save();renderPlanWarnings();
+});
+$("add-break").addEventListener("click",()=>{$("break-form").hidden=!$("break-form").hidden;if(!$("break-form").hidden)$("break-name").focus();});
+$("break-time").addEventListener("change",()=>readTimeInput($("break-time")));
+$("break-form").addEventListener("submit",event=>{
+  event.preventDefault();
+  const start=readTimeInput($("break-time"));
+  if(start===null) {$("break-time").reportValidity();return;}
+  const name=$("break-name").value.trim(),duration=Number($("break-duration").value);
+  if(!name||!validTime(start)||!Number.isFinite(duration)||duration<5||duration>240||minutes(start)+duration>=1440){toast("Choose a break that finishes before midnight.");return;}
+  activePlan().stops.push({id:crypto.randomUUID(),kind:"break",title:name,start,end:timeString(minutes(start)+duration)});
+  $("break-form").hidden=true;save();render();
+});
+$("export").addEventListener("click",()=>{
+  const plan=activePlan();
+  const invalidInput=[...$("plan-stops").querySelectorAll(".time-input")].find(input=>!input.checkValidity());
+  if(invalidInput) {invalidInput.reportValidity();toast("Fix the highlighted 24-hour time before exporting.");return;}
+  if(plan.stops.some(s=>!validTime(s.start)||!validTime(s.end)||s.end<=s.start)){toast("Fix the invalid start / end times before exporting.");return;}
+  downloadFile(calendarText(state.date,plan),`little-day-${state.date}.ics`,"text/calendar;charset=utf-8");
+  toast("Calendar file exported. This does not book any activities.");
+});
+$("download").addEventListener("click",()=>{
+  const copy=document.documentElement.cloneNode(true);
+  // The downloaded artifact includes current event snapshots, but not private saved plans.
+  copy.querySelector("#snapshot").textContent=JSON.stringify({...DATA,days:state.days}).replace(/</g,"\\u003c");
+  copy.querySelector("#plan-stops").innerHTML="";copy.querySelector("#plan-warnings").innerHTML="";
+  copy.querySelector("#notes").textContent="";copy.querySelector("#notes").value="";
+  copy.querySelector("#saved-days").innerHTML="";
+  copy.querySelector("#toast").hidden=true;
+  downloadFile("<!doctype html>\n"+copy.outerHTML,"little-days.html","text/html;charset=utf-8");
+  toast("Offline copy saved. Export a day separately to keep its itinerary.");
+});
+$("theme").addEventListener("click",()=>{
+  const value=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  document.documentElement.dataset.theme=value;
+});
+render();
+if(!storageOk) toast("Saved plans could not be read. Export your itinerary before closing.");
+loadDay();
+window.addEventListener("pageshow",()=>{if(!$("date").value)setDate(today());});
+// Expose pure calculations for the local regression checks, without network or storage mutation.
+window.plannerChecks={ageOn,placeHours,matches,calendarText,foldLine,warningsFor,normalizeTime,validTime};
+</script>
+</body>
+</html>

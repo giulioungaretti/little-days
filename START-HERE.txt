@@ -1,0 +1,60 @@
+LITTLE DAYS — COPENHAGEN DAY PLANNER
+
+On this Mac:
+  Double-click "Open planner.command".
+  Keep its Terminal window open for live event lookups.
+  If macOS blocks the downloaded launcher, run:
+    python3 server.py --port 8768
+  Then open http://127.0.0.1:8768
+
+No packages, account, API key or subscription are needed.
+Requires Python 3.9 or later and a current browser.
+
+The visual theme is inspired by Folkehuset Absalon: pink, periwinkle,
+sky blue, condensed capitals, square controls and black outlines.
+DIN Condensed is used when installed, with Arial Narrow / Impact fallbacks.
+No Absalon photographs, logo or proprietary font files are bundled.
+
+Run "python3 server.py --build" to generate planner.html, a standalone
+offline copy. It can filter the included
+snapshot and create plans, but cannot fetch new event listings by itself.
+Live lookups run through the local server to avoid browser cross-origin
+restrictions. No public hosting or scheduled refresh is configured.
+
+Choose a date and age, filter events / places, and add stops to your day.
+All time fields use 24-hour notation: 00:00 is midnight, 12:00 is noon,
+and 13:00 is 1 PM. You can also type 930 or 1330; these become 09:30
+and 13:30 when you leave the field. Invalid times are not applied.
+Set your child's current age in months before planning. "Grow with the
+date" adjusts that age approximately as you browse future dates.
+A birth date is neither needed nor stored.
+Age settings and itineraries are saved only in the current browser's
+local storage. Keep using the same address (127.0.0.1:8768) and browser.
+Clearing browser data removes plans. Export each day to .ics for backup.
+"Keep a copy" downloads current source snapshots, not your private plans.
+
+Event lookups use the requested day on Børn i byen and exact occurrences
+from Kultur & Fritid N. They never turn a date span into a daily event.
+Source pages are cached for 30 minutes. "Refresh events" bypasses that
+cache and reads both calendars again.
+Unknown prices, end times, ages and facilities are labelled, not invented.
+When an event has no end time, a planned end is explicitly an estimate.
+
+The five permanent places were checked on 18 November 2026. Their regular
+hours do not refresh automatically. KU.BE has seasonal / holiday rules;
+other holiday or far-future hours are flagged for reconfirmation.
+Rentemestervej's hours are explicitly unverified because its official
+opening-hours widget was not readable in the fetched page.
+
+No tickets are booked. Check cancellations, current opening hours,
+availability, accessibility, weather and travel time before leaving.
+This is a small planner, not an exhaustive listing of Copenhagen.
+
+Files:
+  server.py                 live public-source adapter / localhost server
+  planner.template.html     interface source
+  planner.html              generated offline snapshot (not committed)
+  places.json               curated, source-linked venue facts
+  snapshot.json             local event cache (not committed)
+  test_planner.py            source-parser regression tests
+  test_time.mjs              24-hour input regression tests (node --test)
