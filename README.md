@@ -74,6 +74,9 @@ logo or proprietary font files are included.
 
 ## Development
 
+Agents: follow [AGENTS.md](AGENTS.md) to update a clone, refresh event data,
+recheck venue hours, validate and launch the app.
+
 ```sh
 python3 -m unittest -q test_planner.py
 node --test test_time.mjs
